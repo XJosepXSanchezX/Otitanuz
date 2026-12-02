@@ -435,9 +435,9 @@
       <div class="hero-actions">
 
         <!-- Reservar Mesa — estilo WhatsApp verde -->
-        <a href="https://wa.me/34693296828" class="hero-btn-reservar">
-          <span style="flex-shrink:0;font-size:1.1rem;">💬</span>
-          <span data-i18n="hero-cta1">Reservar por WhatsApp</span>
+        <a href="#" onclick="openReservas();return false;" class="hero-btn-reservar">
+          <span style="flex-shrink:0;font-size:1.1rem;">📅</span>
+          <span data-i18n="hero-cta1">Reservar Mesa</span>
         </a>
 
         <!-- Carta de cócteles — azul neón -->
@@ -792,7 +792,7 @@ var EVENTOS_CONFIG = [
           '<p class="evento-desc">' + ev.descripcion + '</p>' +
           '<div class="evento-meta">' +
             '<span>⏱ ' + ev.hora + ' h</span>' +
-            '<a href="https://wa.me/34693296828" class="btn-ghost" style="font-size:0.7rem;padding:0.3rem 0.9rem;" data-i18n="ev-reservar">Reservar</a>' +
+            '<a href="#" onclick="openReservas();return false;" class="btn-ghost" style="font-size:0.7rem;padding:0.3rem 0.9rem;" data-i18n="ev-reservar">Reservar</a>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -829,7 +829,7 @@ var EVENTOS_CONFIG = [
           <li style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;color:var(--muted);"><span style="width:22px;height:22px;border-radius:50%;background:#ffc800;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:900;color:#000;flex-shrink:0;">✓</span><span data-i18n="fut-check4">Ambiente internacional y multilingüe</span></li>
         </ul>
         <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-          <a href="https://wa.me/34693296828" class="btn-primary" data-i18n="fut-reservar">RESERVAR PARA EL PARTIDO →</a>
+          <a href="#" onclick="openReservas();return false;" class="btn-primary" data-i18n="fut-reservar">RESERVAR PARA EL PARTIDO →</a>
           <a href="partidos.html" class="btn-ghost" data-i18n="fut-ver-fechas">VER FECHAS DE PARTIDOS 📅</a>
         </div>
       </div>
@@ -1010,7 +1010,7 @@ var EVENTOS_CONFIG = [
         </div>
 
         <!-- CTA reserva -->
-        <a href="https://wa.me/34693296828" class="btn-primary" style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:0.5rem;" data-i18n="vis-cta">
+        <a href="#" onclick="openReservas();return false;" class="btn-primary" style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:0.5rem;" data-i18n="vis-cta">
           Reservar por WhatsApp →
         </a>
 
@@ -1064,6 +1064,52 @@ var EVENTOS_CONFIG = [
 </footer>
 
 
+
+<!-- ═══ MODAL RESERVAS · CoverManager ═════════════════════════════ -->
+<style>
+  .reservas-modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:4vh 1rem;overflow-y:auto;}
+  .reservas-modal.open{display:flex;}
+  .reservas-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.6);animation:reservasIn .25s ease;margin:auto;}
+  @keyframes reservasIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .reservas-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);}
+  .reservas-title{font-family:var(--font-d);font-size:1.3rem;letter-spacing:0.08em;color:#fff;}
+  .reservas-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1;padding:0.15rem 0.45rem;border-radius:6px;transition:color .2s,background .2s;}
+  .reservas-close:hover{color:#fff;background:rgba(255,255,255,0.08);}
+  .reservas-body{background:#fff;}
+  .reservas-body iframe{display:block;width:100%;border:0;}
+</style>
+
+<div id="reservasModal" class="reservas-modal" role="dialog" aria-modal="true" aria-label="Reservas" onclick="if(event.target===this)closeReservas()">
+  <div class="reservas-box">
+    <div class="reservas-head">
+      <span class="reservas-title" data-i18n="res-title">Reserva tu mesa</span>
+      <button class="reservas-close" aria-label="Cerrar" onclick="closeReservas()">&#10005;</button>
+    </div>
+    <div class="reservas-body">
+      <iframe id="cmFrame" title="Reservas Otitanuz Bar" src="about:blank" allow="payment" frameborder="0" width="100%" height="550" scrolling="no" onload="if(window.iFrameResize){try{iFrameResize({log:false,checkOrigin:false},'#cmFrame');}catch(e){}}"></iframe>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript" src="https://www.covermanager.com/js/iframeResizer/iframeResizer.min.js"></script>
+<script>
+  var CM_BASE = 'https://www.covermanager.com/reservation/module_restaurant/restaurate-otitanuz-bar/';
+  var CM_LANG = { es:'spanish', en:'english', fr:'french' };
+  function openReservas(){
+    var lang = document.documentElement.lang || 'es';
+    var want = CM_BASE + (CM_LANG[lang] || 'spanish');
+    var f = document.getElementById('cmFrame');
+    if (f.getAttribute('src') !== want) f.setAttribute('src', want);
+    document.getElementById('reservasModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeReservas(){
+    document.getElementById('reservasModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeReservas(); });
+</script>
+
 <!-- ═══ WHATSAPP FLOTANTE ═════════════════════════════════════════ -->
 <a href="https://wa.me/34693296828" target="_blank" rel="noopener" aria-label="WhatsApp" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;width:52px;height:52px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,0.45),0 2px 6px rgba(0,0,0,0.3);transition:transform 0.25s,box-shadow 0.25s;text-decoration:none;" onmouseover="this.style.transform='scale(1.12)'" onmouseout="this.style.transform='scale(1)'">
   <span style="position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(37,211,102,0.5);animation:waPulse 2.2s ease-out infinite;pointer-events:none;"></span>
@@ -1105,7 +1151,8 @@ var EVENTOS_CONFIG = [
     'hero-line2':   {es:'noche',en:'night',fr:'nuit'},
     'hero-accent':  {es:'cobra vida',en:'comes alive',fr:'prend vie'},
     'hero-subtitle':{es:'Cócteles de autor, música en vivo y una atmósfera que transforma cada noche en una experiencia irrepetible. En el corazón de Barcelona.',en:'Signature cocktails, live music and an atmosphere that turns every night into an unforgettable experience. In the heart of Barcelona.',fr:'Cocktails signatures, musique live et une atmosphère qui transforme chaque nuit en une expérience inoubliable. Au cœur de Barcelone.'},
-    'hero-cta1':    {es:'Reservar por WhatsApp', en:'Book via WhatsApp',    fr:'Réserver par WhatsApp'},
+    'hero-cta1':    {es:'Reservar Mesa', en:'Book a Table', fr:'Réserver une Table'},
+    'res-title':    {es:'Reserva tu mesa', en:'Book your table', fr:'Réservez votre table'},
     'hero-cta2':    {es:'Carta de Bebidas',    en:'Drinks Menu',          fr:'Carte des Boissons'  },
     'hero-cta3':    {es:'Carta de Comida',     en:'Food Menu',            fr:'Carte des Plats'     },
     'hero-scroll':  {es:'Scroll',en:'Scroll',fr:'Défiler'},
@@ -1161,7 +1208,7 @@ var EVENTOS_CONFIG = [
     'vis-fgc':        {es:'Plaça Espanya FGC — 5 min',
                        en:'Plaça Espanya FGC — 5 min',
                        fr:'Plaça Espanya FGC — 5 min'                          },
-    'vis-cta':        {es:'Reservar por WhatsApp →', en:'Book via WhatsApp →',   fr:'Réserver via WhatsApp →'},
+    'vis-cta':        {es:'Reservar Mesa →', en:'Book a Table →', fr:'Réserver une Table →'},
     'vis-card-addr':  {es:"Carrer de València, 2 · Eixample",
                        en:"Carrer de València, 2 · Eixample",
                        fr:"Carrer de València, 2 · Eixample"                   },
